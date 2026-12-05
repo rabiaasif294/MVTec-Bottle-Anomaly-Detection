@@ -24,3 +24,8 @@ datasets/
 
 # Kaggle files
 /kaggle/
+
+
+# Include trained models required by the app
+!models/
+!models/*.pth
