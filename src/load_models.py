@@ -1,18 +1,25 @@
 
 import torch
 from torchvision import models
-from .models import CNNAutoencoder
 
-DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+from config import (
+    DEVICE,
+    CNN_MODEL_PATH,
+    RESNET_MODEL_PATH,
+    MEMORY_BANK_PATH
+)
+
+from .models import CNNAutoencoder
 
 
 def load_models():
+
     # Load CNN Autoencoder
     cnn_model = CNNAutoencoder().to(DEVICE)
 
     cnn_model.load_state_dict(
         torch.load(
-            "models/cnn_autoencoder.pth",
+            CNN_MODEL_PATH,
             map_location=DEVICE,
             weights_only=True
         )
@@ -24,7 +31,7 @@ def load_models():
 
     resnet_model.load_state_dict(
         torch.load(
-            "models/resnet18.pth",
+            RESNET_MODEL_PATH,
             map_location=DEVICE,
             weights_only=True
         )
@@ -47,7 +54,7 @@ def load_models():
 
     # Load ResNet memory bank
     memory_bank = torch.load(
-        "models/resnet_memory_bank.pth",
+        MEMORY_BANK_PATH,
         map_location=DEVICE,
         weights_only=True
     )

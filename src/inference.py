@@ -3,33 +3,43 @@ import torch
 import torch.nn.functional as F
 from torchvision import transforms
 
-from .load_models import load_models, DEVICE
+from config import (
+    DEVICE,
+    IMAGE_SIZE,
+    CNN_THRESHOLD,
+    RESNET_THRESHOLD,
+    CNN_PIXEL_THRESHOLD,
+    RESNET_PIXEL_THRESHOLD,
+    RESNET_MEAN,
+    RESNET_STD
+)
 
-IMAGE_SIZE = 256
+from .load_models import load_models
 
-CNN_THRESHOLD = 0.025114058
-RESNET_THRESHOLD = 2.0628846
 
-CNN_PIXEL_THRESHOLD = 0.1039845869
-RESNET_PIXEL_THRESHOLD = 1.1827558279
-
+# Load trained models
 cnn_model, resnet_model, memory_bank = load_models()
 
+
+# Image transformation
 image_transform = transforms.Compose([
     transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
     transforms.ToTensor()
 ])
 
+
+# ResNet normalization
 resnet_mean = torch.tensor(
-    [0.485, 0.456, 0.406], device=DEVICE
+    RESNET_MEAN, device=DEVICE
 ).view(1, 3, 1, 1)
 
 resnet_std = torch.tensor(
-    [0.229, 0.224, 0.225], device=DEVICE
+    RESNET_STD, device=DEVICE
 ).view(1, 3, 1, 1)
 
 
 def predict_image(image):
+
     image = image.convert("RGB")
     tensor = image_transform(image).unsqueeze(0).to(DEVICE)
 
@@ -60,6 +70,7 @@ def predict_image(image):
         distances = []
 
         for start in range(0, len(features), 512):
+
             feature_chunk = features[start:start + 512]
 
             distance = torch.cdist(
